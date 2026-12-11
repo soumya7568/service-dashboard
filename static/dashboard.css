@@ -1,0 +1,154 @@
+:root {
+  color-scheme: light;
+  font-family: "Inter", system-ui, sans-serif;
+  color: #192d29;
+  background: #f4f7f5;
+  --muted: #536762;
+  --line: #dae4de;
+  --teal: #176a60;
+  --warn: #89431e;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, select { font: inherit; }
+button:focus-visible, select:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+[hidden] { display: none !important; }
+
+.dashboard { width: min(calc(100% - 48px), 1120px); margin: 46px auto; }
+.page-header, .section-heading, .trend-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+.page-header { margin-bottom: 24px; align-items: end; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2rem, 4.5vw, 2.75rem); letter-spacing: -.06em; line-height: 1.1; }
+h2 { font-size: 1.08rem; letter-spacing: -.02em; }
+h3 { font-size: .94rem; }
+.snapshot { margin-top: 8px; }
+.snapshot, .metrics-heading p, .trend-header p, .data-note p {
+  color: var(--muted);
+  font-size: .86rem;
+  line-height: 1.5;
+}
+.filter { display: grid; gap: 5px; min-width: min(198px, 100%); }
+.filter label { color: var(--muted); font-size: .78rem; font-weight: 650; }
+.filter select {
+  background: white;
+  border: 1px solid #c9d8d1;
+  border-radius: 8px;
+  color: inherit;
+  padding: 9px 12px;
+}
+.status { color: var(--muted); margin-block: 12px; }
+.status.error { color: var(--warn); }
+.panel, .metric-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.attention { padding: 18px 22px 14px; }
+.attention-count {
+  color: var(--warn);
+  background: #fbf0e6;
+  padding: 4px 9px;
+  border-radius: 5px;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.attention-count.clear { color: var(--teal); background: #e9f3ef; }
+.alert {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-left: 3px solid #b56b38;
+  background: #fdf7f1;
+  border-radius: 0 6px 6px 0;
+  line-height: 1.55;
+}
+.alert-reasons { color: #594736; font-size: .84rem; margin-top: 2px; }
+.rule, .empty-alert { margin-top: 10px; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.metrics { margin-top: 22px; }
+.metrics-heading { margin-bottom: 10px; }
+.metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.metric-card { padding: 15px 17px; }
+.metric-card h3 { color: var(--muted); }
+.metric-value {
+  margin: 6px 0;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 700;
+  color: #213832;
+  letter-spacing: -.055em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.metric-card footer { color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.metric-note { margin-top: 5px; }
+.delta { display: inline-block; font-weight: 700; margin-right: 5px; }
+.delta.up { color: var(--warn); }
+.delta.down { color: var(--teal); }
+
+.trend { margin-top: 16px; padding: 16px 20px 14px; }
+.trend-header p { margin-top: 3px; }
+.metric-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  background: #f0f4f2;
+  padding: 3px;
+  border-radius: 8px;
+}
+.metric-choices button {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  padding: 6px 9px;
+  font-size: .78rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+.metric-choices button[aria-pressed="true"] {
+  background: #fff;
+  border-color: var(--line);
+  color: var(--teal);
+  font-weight: 650;
+}
+.chart-wrap { position: relative; margin-top: 10px; }
+canvas { display: block; width: 100%; height: 205px; }
+.chart-tooltip {
+  pointer-events: none;
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  background: #213832;
+  color: white;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: .75rem;
+}
+.chart-key { color: var(--muted); font-size: .75rem; }
+.chart-key span {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: #e7f2ed;
+  border: 1px solid #bad8cc;
+  border-radius: 2px;
+  margin-right: 3px;
+}
+.data-note { margin: 18px 0 0; padding: 0 2px; }
+.data-note h2 { font-size: .86rem; margin-bottom: 2px; }
+
+@media (max-width: 640px) {
+  .dashboard { width: calc(100% - 28px); margin: 24px auto; }
+  .page-header { align-items: start; }
+  .metric-grid { grid-template-columns: 1fr; gap: 8px; }
+  .metric-card { padding: 11px 14px; }
+  .attention, .trend { padding-inline: 14px; }
+  .attention-count { white-space: nowrap; }
+}

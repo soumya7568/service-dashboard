@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from service_usage import clean_usage, summarize_usage
+from service_usage import clean_usage, period_metrics, summarize_usage
 
 
 @pytest.fixture
@@ -87,3 +87,14 @@ def test_empty_summary():
     assert summarize_usage([]) == {
         "as_of": None, "latest_7_days_start": None, "services": {},
     }
+
+
+def test_period_p95_gives_each_day_equal_weight(source_rows):
+    first = source_rows[0]
+    readings = [
+        {**first, "p95_ms": 10},
+        {**first, "p95_ms": 20},
+        {**first, "p95_ms": 30},
+        {**first, "date": "2026-10-02", "p95_ms": 100},
+    ]
+    assert period_metrics(readings)["median_p95_ms"] == 60

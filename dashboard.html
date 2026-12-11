@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service Health</title>
+  <link rel="stylesheet" href="/static/dashboard.css">
+  <script type="module" src="/static/dashboard.js"></script>
+</head>
+<body>
+  <main class="dashboard">
+    <header class="page-header">
+      <div>
+        <h1>Service health</h1>
+        <p class="snapshot" id="snapshot"></p>
+      </div>
+      <div class="filter">
+        <label for="service">Service</label>
+        <select id="service" disabled>
+          <option value="">All services</option>
+        </select>
+      </div>
+    </header>
+
+    <p id="status" class="status" role="status">Loading service data…</p>
+    <div id="content" hidden>
+      <section class="attention panel" aria-labelledby="attention-title">
+        <div class="section-heading">
+          <h2 id="attention-title">Needs attention</h2>
+          <span class="attention-count" id="attention-count"></span>
+        </div>
+        <div id="alerts" aria-live="polite"></div>
+        <p class="rule">Checks all services for an error rate rise of at least 0.5 percentage points or a median daily p95 rise of at least 25%.</p>
+      </section>
+
+      <section class="metrics" aria-labelledby="metrics-title">
+        <div class="section-heading metrics-heading">
+          <h2 id="metrics-title">Performance</h2>
+          <p id="period-label"></p>
+        </div>
+        <div class="metric-grid" id="metrics"></div>
+      </section>
+
+      <section class="panel trend" aria-labelledby="trend-title">
+        <div class="trend-header">
+          <div>
+            <h2 id="trend-title">Daily trend</h2>
+            <p id="trend-description"></p>
+          </div>
+          <div class="metric-choices" role="group" aria-label="Trend metric">
+            <button type="button" data-metric="error_rate" aria-pressed="true">Error rate</button>
+            <button type="button" data-metric="p95_ms" aria-pressed="false">Median of daily p95</button>
+            <button type="button" data-metric="cost_usd" aria-pressed="false">Cost</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart-wrap">
+          <canvas id="chart" role="img" aria-label="Daily error rate"></canvas>
+          <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+        </div>
+        <p class="chart-key"><span></span> Last 7 days</p>
+      </section>
+
+      <aside class="data-note" aria-labelledby="fixes-title">
+        <h2 id="fixes-title">Data fixes</h2>
+        <p id="fixes"></p>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

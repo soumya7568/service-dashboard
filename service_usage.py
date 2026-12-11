@@ -65,11 +65,16 @@ def clean_usage(rows):
     return cleaned, fixes
 
 
-def _period_metrics(rows):
+def period_metrics(rows):
+    """Aggregate observed data for one period or calendar day."""
     requests = sum(row["requests"] for row in rows)
     errors = sum(row["errors"] for row in rows)
-    costs = [row["cost_usd"] for row in rows if row["cost_usd"] is not None]
-    latencies = [row["p95_ms"] for row in rows if row["p95_ms"] is not None]
+    cost_rows = [row for row in rows if row["cost_usd"] is not None]
+    costs = [row["cost_usd"] for row in cost_rows]
+    daily_latencies = defaultdict(list)
+    for row in rows:
+        if row["p95_ms"] is not None:
+            daily_latencies[row["date"]].append(row["p95_ms"])
     return {
         "days": len({row["date"] for row in rows}),
         "rows": len(rows),
@@ -78,36 +83,44 @@ def _period_metrics(rows):
         "error_rate": errors / requests if requests else None,
         "cost_usd": round(fsum(costs), 2) if costs else None,
         "cost_samples": len(costs),
-        "median_p95_ms": median(latencies) if latencies else None,
-        "p95_samples": len(latencies),
+        "cost_days": len({row["date"] for row in cost_rows}),
+        "median_p95_ms": (
+            median(median(values) for values in daily_latencies.values())
+            if daily_latencies else None
+        ),
+        "p95_samples": sum(map(len, daily_latencies.values())),
     }
+
+
+def compare_periods(rows, latest_start):
+    """Use the same calendar cutoff for a service or the full fleet."""
+    earlier, latest = [], []
+    for row in rows:
+        period = latest if row["date"] >= latest_start else earlier
+        period.append(row)
+    return {"latest_7_days": period_metrics(latest), "earlier": period_metrics(earlier)}
 
 
 def summarize_usage(rows):
     """Compare the last seven calendar days with all earlier data per service.
 
     Windows share a dataset-wide cutoff. Error rates are fractions, and
-    median_p95_ms is the median of recorded p95 values in a window.
+    median_p95_ms is the median of daily medians of reported p95 values.
     """
-    dated_rows = [(date.fromisoformat(row["date"]), row) for row in rows]
-    if not dated_rows:
+    services = defaultdict(list)
+    for row in rows:
+        services[row["service"]].append(row)
+    if not services:
         return {"as_of": None, "latest_7_days_start": None, "services": {}}
 
-    as_of = max(day for day, _ in dated_rows)
-    latest_start = as_of - timedelta(days=6)
-    services = defaultdict(lambda: {"latest_7_days": [], "earlier": []})
-    for day, row in dated_rows:
-        period = "latest_7_days" if day >= latest_start else "earlier"
-        services[row["service"]][period].append(row)
+    as_of = max(row["date"] for service_rows in services.values() for row in service_rows)
+    latest_start = (date.fromisoformat(as_of) - timedelta(days=6)).isoformat()
 
     return {
-        "as_of": as_of.isoformat(),
-        "latest_7_days_start": latest_start.isoformat(),
+        "as_of": as_of,
+        "latest_7_days_start": latest_start,
         "services": {
-            service: {
-                period: _period_metrics(period_rows)
-                for period, period_rows in periods.items()
-            }
-            for service, periods in sorted(services.items())
+            service: compare_periods(service_rows, latest_start)
+            for service, service_rows in sorted(services.items())
         },
     }
